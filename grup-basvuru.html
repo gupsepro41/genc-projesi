@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genc | Grup Başvuru ve Hesaplama</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: #2e3238; 
+            color: #e9ecef; 
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #007bff; 
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); 
+        }
+        
+        .nav-container {
+            width: 90%; 
+            max-width: 1400px; 
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-container h1 {
+            margin: 0;
+            font-size: 1.6em;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            margin-left: 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: #0056b3;
+        }
+        
+        nav a.profil {
+            background-color: #ffc107;
+            color: #2e3238;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%; 
+            max-width: 1000px; 
+            margin: 30px auto;
+            padding: 20px 0;
+        }
+        
+        .card {
+            background-color: #3b414a; 
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 12px; 
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); 
+            border-top: 6px solid #dc3545; 
+        }
+
+        h2, h3 {
+            color: #ffc107; 
+            font-weight: 700; 
+            margin-top: 0;
+        }
+        
+        .info-text {
+            color: #ced4da;
+            margin-bottom: 20px;
+        }
+        
+        .status-box {
+            background-color: #4a515a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .status-box h3 {
+            color: #ffc107;
+            margin-top: 0;
+        }
+
+        /* Doluluk Durumu Barı */
+        .progress-bar-container {
+            background-color: #4a515a;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 30px;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            background-color: #28a745; 
+            height: 100%; 
+            text-align: center; 
+            line-height: 30px; 
+            color: white; 
+            font-weight: bold; 
+            transition: width 0.5s;
+        }
+
+        /* Hesaplama Formu */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffc107;
+            font-weight: 500;
+        }
+        
+        .input-group input[type="text"], .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #555c63;
+            border-radius: 6px;
+            background-color: #4a515a;
+            color: #e9ecef;
+            font-size: 1em;
+            box-sizing: border-box; 
+        }
+        
+        .btn-action {
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-calculate {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .btn-calculate:hover {
+            background-color: #0056b3;
+        }
+
+        #hesaplama-sonuclari {
+            margin-top: 25px;
+            padding: 15px;
+            border: 1px dashed #ffc107;
+            border-radius: 8px;
+        }
+        
+        #hesaplama-sonuclari h3, #hesaplama-sonuclari p {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <h1>Genc İnşaat & Taksitli Konut Projeleri</h1>
+            <nav>
+                <a href="anasayfa.html">Anasayfa</a>
+                <a href="proje-modellerimiz.html">Proje Modellerimiz</a>
+                <a href="grup-basvuru.html" class="active">Grup Başvuru</a>
+                <a href="canli-izle.html">İnşaatı Canlı İzle</a>
+                <a href="haberler.html">Güncel Haberler</a>
+                <a href="uyelik.html" class="profil">Üyelik / Giriş</a>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        
+        <section class="card">
+            <h2>🏠 Aktif Grup Başvurusu: Proje 1</h2>
+            <p class="info-text">
+                Proje Fiyatı (<span style="font-weight: bold; color: #ffc107;">7. İstek</span>): <span id="proje-fiyat-span">**3.200.000 TL**</span><br>
+                Grubunuz **10 kişi**ye ulaştığında inşaat hemen başlar. Taksit ödemeleri ise **eve taşındıktan sonra** başlar.
+            </p>
+
+            <div id="group-doluluk-durumu" class="status-box">
+                <p style="text-align: center; color: #ced4da;">Yükleniyor...</p>
+            </div>
+        </section>
+        
+        <section class="card" id="hesaplama-ve-kayit-section" style="border-top: 6px solid #ffc107;">
+            <h2>📊 Hesaplama ve Kayıt Ol (<span style="font-weight: bold; color: #dc3545;">8. İstek</span>)</h2>
+            <p class="info-text" id="minimum-pesinat-info">
+                Minimum peşinat: 1.280.000 TL (%40). Peşinatınızı yükselterek aylık taksitinizi düşürebilirsiniz.
+            </p>
+
+            <div class="input-group">
+                <label for="pesinat-miktari">Ödemek İstediğiniz Peşinat Miktarı (TL):</label>
+                <input type="text" id="pesinat-miktari" placeholder="Örn: 1500000" value="1280000">
+            </div>
+            
+            <div class="input-group">
+                <label for="vade-secimi">Vade Seçimi (Ay):</label>
+                <select id="vade-secimi">
+                    <option value="36">36 Ay</option>
+                    <option value="48">48 Ay</option>
+                    <option value="60">60 Ay</option>
+                    <option value="72">72 Ay</option>
+                </select>
+            </div>
+            
+            <button class="btn-action btn-calculate" id="hesapla-btn">Taksit Hesapla</button>
+            
+            <div id="hesaplama-sonuclari">
+                <p style="color: #ced4da; text-align: center;">Hesaplamayı görmek için yukarıdaki butona tıklayın.</p>
+            </div>
+        </section>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+             // Varsayılan vadeyi ayarla
+             const vadeSelect = document.getElementById('vade-secimi');
+             if(vadeSelect) vadeSelect.value = '48';
+             
+             loadGroupStatus(); // Grup durumunu yükle
+             updateNavLinks(); // Navigasyonu güncelle
+        });
+
+        // Tırnak içindeki navigasyon düzeltme kodu (HER SAYFADA OLMALI)
+        function updateNavLinks() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+            const navLinks = document.querySelectorAll('nav a');
+            
+            let profilLink = null;
+            navLinks.forEach(a => {
+                if (a.classList.contains('profil')) {
+                    profilLink = a;
+                } else if (a.textContent.includes('Üyelik / Giriş')) {
+                    profilLink = a;
+                }
+            });
+
+            if (!profilLink) return;
+
+            if (loggedInUser) {
+                if (loggedInUser.email === 'admin@gencinsaat.com') {
+                    profilLink.textContent = 'Admin Paneli';
+                    profilLink.href = 'admin-panel.html';
+                    profilLink.classList.remove('profil');
+                } else {
+                    profilLink.textContent = 'Profil';
+                    profilLink.href = 'profil.html';
+                    profilLink.classList.remove('profil');
+                }
+            } else {
+                profilLink.textContent = 'Üyelik / Giriş';
+                profilLink.href = 'uyelik.html';
+                profilLink.classList.add('profil');
+            }
+        }
+        
+        // Sabit proje fiyatı
+        const PROJECT_PRICE = 3200000; 
+
+        //---------------------------------------------------------
+        // 1. GRUP DURUMUNU YÜKLEME VE GÖRÜNTÜLEME
+        //---------------------------------------------------------
+        function loadGroupStatus() {
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData')) || {};
+            const currentGroupKey = 'group1'; 
+            const currentGroup = groupData[currentGroupKey];
+
+            if (!currentGroup) {
+                document.getElementById('group-doluluk-durumu').innerHTML = `
+                    <p style="color: #dc3545; font-weight: bold; text-align: center;">Aktif proje grubu bulunamadı!</p>
+                `;
+                return;
+            }
+
+            const approvedApplicants = currentGroup.applicants.filter(a => a.status === 'Onaylı').length;
+            const totalCapacity = currentGroup.max;
+            const remainingToStart = totalCapacity - approvedApplicants;
+            
+            const percentage = totalCapacity > 0 ? Math.round((approvedApplicants / totalCapacity) * 100) : 0;
+            
+            const dolulukDiv = document.getElementById('group-doluluk-durumu');
+            const fiyatSpan = document.getElementById('proje-fiyat-span');
+            
+            fiyatSpan.textContent = `${PROJECT_PRICE.toLocaleString('tr-TR')} TL`; 
+            
+            dolulukDiv.innerHTML = `
+                <div style="margin-top: 20px;">
+                    <h3 style="color: #ffc107;">Grubun Doluluk Durumu (${approvedApplicants} / ${totalCapacity} İstek)</h3>
+                    
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: ${percentage}%;">
+                            %${percentage} Tamamlandı!
+                        </div>
+                    </div>
+                    
+                    <p style="color: ${remainingToStart > 0 ? '#dc3545' : '#28a745'}; font-weight: bold; text-align: center;">
+                        ${remainingToStart > 0 
+                            ? `Projeyi başlatmak için sadece ${remainingToStart} kişi daha gerekiyor!` 
+                            : 'TEBRİKLER! Grup doluluğu tamamlanmıştır. İnşaat yakında başlıyor.'
+                        }
+                    </p>
+                </div>
+            `;
+            
+            setupHesaplama(approvedApplicants, currentGroup);
+        }
+        
+        //---------------------------------------------------------
+        // 2. PEŞİNAT HESAPLAMASI
+        //---------------------------------------------------------
+        function setupHesaplama(approvedCount, currentGroup) {
+            const minimumPesinat = PROJECT_PRICE * 0.40; // %40
+            
+            document.getElementById('minimum-pesinat-info').innerHTML = `
+                Minimum peşinat: <strong>${minimumPesinat.toLocaleString('tr-TR')} TL</strong> (%40). 
+                Peşinatınızı yükselterek aylık taksitinizi düşürebilirsiniz.
+            `;
+
+            document.getElementById('hesapla-btn').onclick = function() {
+                calculateTaksit(minimumPesinat, approvedCount, currentGroup);
+            };
+        }
+
+        function calculateTaksit(minimumPesinat, approvedCount, currentGroup) {
+            const pesinatInput = document.getElementById('pesinat-miktari').value.replace(/\./g, '').replace(',', '');
+            const peşinatMiktari = parseFloat(pesinatInput);
+            
+            const vade = parseInt(document.getElementById('vade-secimi').value);
+            const resultsDiv = document.getElementById('hesaplama-sonuclari');
+            
+            if (isNaN(peşinatMiktari) || peşinatMiktari < minimumPesinat) {
+                resultsDiv.innerHTML = `<p style="color: #dc3545; font-weight: bold;">⚠️ Hata: Peşinat miktarı minimum tutarın (${minimumPesinat.toLocaleString('tr-TR')} TL) altında olamaz.</p>`;
+                return;
+            }
+
+            if (vade <= 0) {
+                resultsDiv.innerHTML = `<p style="color: #dc3545; font-weight: bold;">⚠️ Hata: Lütfen geçerli bir vade seçimi yapın.</p>`;
+                return;
+            }
+            
+            const kalanTutar = PROJECT_PRICE - peşinatMiktari;
+            const aylikTaksit = kalanTutar / vade;
+            
+            resultsDiv.innerHTML = `
+                <h4 style="color: #28a745; margin-top: 15px;">✅ Hesaplama Sonucu:</h4>
+                <p><strong>Ödenen Peşinat:</strong> ${peşinatMiktari.toLocaleString('tr-TR')} TL</p>
+                <p><strong>Kalan Tutar:</strong> ${kalanTutar.toLocaleString('tr-TR')} TL</p>
+                <p><strong>Seçilen Vade:</strong> ${vade} Ay</p>
+                <h3 style="color: #ffc107;">Aylık Taksit Miktarı: ${aylikTaksit.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} TL</h3>
+                
+                <button class="btn-action" style="background-color: #007bff; color: white; margin-top: 20px;" onclick="submitApplication(${peşinatMiktari}, ${vade}, ${approvedCount}, '${currentGroup.name}')">Başvuruyu Tamamla</button>
+            `;
+        }
+
+        //---------------------------------------------------------
+        // 3. BAŞVURUYU GÖNDERME (Simülasyon)
+        //---------------------------------------------------------
+        function submitApplication(pesinat, vade, approvedCount, groupName) {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+
+            if (!loggedInUser) {
+                alert('Başvuru yapmadan önce lütfen giriş yapın veya üye olun.');
+                window.location.href = 'uyelik.html';
+                return;
+            }
+            
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData'));
+            const currentGroup = groupData['group1']; 
+            
+            if (approvedCount >= currentGroup.max) {
+                 alert('Hata: Grup kontenjanı dolmuştur. Başvurunuz kabul edilemez.');
+                 return;
+            }
+            
+            const existingApplication = currentGroup.applicants.find(a => a.email === loggedInUser.email);
+            if (existingApplication) {
+                alert(`Zaten ${groupName} için bir başvuru yapmışsınız. Başvuru durumunuz: ${existingApplication.status}. Profil sayfanızdan takip edebilirsiniz.`);
+                window.location.href = 'profil.html';
+                return;
+            }
+
+            const newApplication = {
+                name: loggedInUser.name,
+                email: loggedInUser.email,
+                vade: `${vade} Ay`,
+                pesinat: pesinat,
+                status: 'Bekliyor' 
+            };
+
+            currentGroup.applicants.push(newApplication);
+            localStorage.setItem('gencGroupData', JSON.stringify(groupData));
+
+            alert('Başvurunuz başarıyla alındı ve yönetici onayına gönderildi. Profil sayfanızdan takip edebilirsiniz.');
+            window.location.href = 'profil.html';
+        }
+    </script>
+</body>
+</html>

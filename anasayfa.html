@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genc | Anasayfa</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: #2e3238; 
+            color: #e9ecef; 
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #007bff; 
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); 
+        }
+        
+        .nav-container {
+            width: 90%; 
+            max-width: 1400px; 
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-container h1 {
+            margin: 0;
+            font-size: 1.6em;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            margin-left: 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: #0056b3;
+        }
+        
+        nav a.profil {
+            background-color: #ffc107;
+            color: #2e3238;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%; 
+            max-width: 1000px; 
+            margin: 30px auto;
+            padding: 20px 0;
+        }
+        
+        .card {
+            background-color: #3b414a; 
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 12px; 
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); 
+            border-top: 6px solid #dc3545; 
+        }
+
+        h2, h3 {
+            color: #ffc107; 
+            font-weight: 700; 
+            margin-top: 0;
+        }
+        
+        .hero {
+            background-color: #dc3545;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .hero h2 {
+            color: white;
+            font-size: 2.5em;
+        }
+
+        .hero p {
+            color: #f8f9fa;
+            font-size: 1.2em;
+        }
+        
+        .btn-basvuru {
+            display: inline-block;
+            padding: 12px 30px;
+            margin-top: 20px;
+            background-color: #ffc107;
+            color: #2e3238;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 6px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-basvuru:hover {
+            background-color: #e0a800;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .feature-item {
+            background-color: #4a515a;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .feature-item h3 {
+            color: #007bff;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <h1>Genc İnşaat & Taksitli Konut Projeleri</h1>
+            <nav>
+                <a href="anasayfa.html" class="active">Anasayfa</a>
+                <a href="proje-modellerimiz.html">Proje Modellerimiz</a>
+                <a href="grup-basvuru.html">Grup Başvuru</a>
+                <a href="canli-izle.html">İnşaatı Canlı İzle</a>
+                <a href="haberler.html">Güncel Haberler</a>
+                <a href="uyelik.html" class="profil">Üyelik / Giriş</a>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        
+        <div class="hero">
+            <h2>🏠 Hayalinizdeki Eve, Faizsiz Taksitle Sahip Olun!</h2>
+            <p>Grup oluşturma sistemiyle peşinatsız veya düşük peşinatla, kira öder gibi konut sahibi olma fırsatı Genc İnşaat'ta.</p>
+            <a href="grup-basvuru.html" class="btn-basvuru">Hemen Gruba Katıl ve Hesapla</a>
+        </div>
+        
+        <section class="card" style="border-top: 6px solid #ffc107;">
+            <h2>✨ Neden Genc İnşaat?</h2>
+            
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <h3>FAİZSİZ SİSTEM</h3>
+                    <p>Bankasız, kredisiz, ekstra faiz maliyeti olmadan ödeme planı oluşturun.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>ŞEFFAF İLERLEME</h3>
+                    <p>İnşaatınızı 7/24 canlı kameralarla izleyin. Her aşamadan haberdar olun.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>TAPU TESLİMİNDE ÖDEME</h3>
+                    <p>Taksit ödemeleriniz, anahtarınızı alıp evinize taşındıktan sonra başlar.</p>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+
+    <script>
+        function updateNavLinks() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+            const navLinks = document.querySelectorAll('nav a');
+            
+            let profilLink = null;
+            navLinks.forEach(a => {
+                if (a.classList.contains('profil')) {
+                    profilLink = a;
+                } else if (a.textContent.includes('Üyelik / Giriş')) {
+                    profilLink = a;
+                }
+            });
+
+            if (!profilLink) return;
+
+            if (loggedInUser) {
+                if (loggedInUser.email === 'admin@gencinsaat.com') {
+                    profilLink.textContent = 'Admin Paneli';
+                    profilLink.href = 'admin-panel.html';
+                    profilLink.classList.remove('profil');
+                } else {
+                    profilLink.textContent = 'Profil';
+                    profilLink.href = 'profil.html';
+                    profilLink.classList.remove('profil');
+                }
+            } else {
+                profilLink.textContent = 'Üyelik / Giriş';
+                profilLink.href = 'uyelik.html';
+                profilLink.classList.add('profil');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', updateNavLinks);
+    </script>
+</body>
+</html>

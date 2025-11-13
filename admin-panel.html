@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genc | Yönetim Paneli (Admin)</title>
+    
+    <style>
+        /* YENİ EKLENEN ADMIN GİRİŞ KATMANI STİLLERİ */
+        #adminContentWrapper {
+            display: none; /* Giriş yapılana kadar tüm içeriği gizleriz */
+        }
+        #adminLoginOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(46, 50, 56, 0.95); /* Koyu Arka Plan */
+            z-index: 9999; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .admin-login-box {
+            width: 350px;
+            padding: 30px;
+            background-color: #3b414a; 
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border-top: 6px solid #dc3545;
+        }
+
+        .admin-login-box h2 {
+            color: #ffc107;
+            margin-bottom: 25px;
+        }
+
+        .admin-login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 5px;
+            box-sizing: border-box;
+            background-color: #4a515a;
+            color: white;
+            font-size: 16px;
+        }
+
+        .admin-login-box button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background-color: #dc3545;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .admin-login-box button:hover {
+            background-color: #b02a37;
+        }
+
+        .login-error {
+            color: #ffc107;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #5a6268;
+            border-radius: 5px;
+            display: none; 
+            font-weight: bold;
+        }
+
+        /* YENİ KOYU TEMA STİLLERİ */
+        header {
+            background-color: #191c1f; /* Koyu Gri Navbar Arka Planı (Sitenin geneliyle uyumlu) */
+            color: white;
+            padding: 10px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); 
+        }
+
+        .nav-container {
+            width: 90%; 
+            max-width: 1400px; 
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-container h1 {
+            margin: 0;
+            font-size: 1.8em;
+            color: #ffc107; /* Başlığı Sarı Yap */
+        }
+
+        /* Navigasyon Linkleri */
+        nav a, nav button {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            margin-left: 10px;
+            border-radius: 6px;
+            transition: background-color 0.3s, color 0.3s;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            background-color: transparent;
+        }
+
+        nav a:hover, nav button:hover {
+            background-color: #3b414a; /* Hover'da koyu gri arka plan */
+        }
+
+        /* Profil ve Çıkış Butonları */
+        nav .profil-link { 
+            background-color: #007bff; /* Mavi Buton */
+            color: white;
+            font-weight: bold;
+        }
+        nav .profil-link:hover {
+            background-color: #0056b3;
+        }
+
+        nav .cikis-yap { 
+            background-color: #dc3545; /* Kırmızı Buton */
+            color: white;
+            font-weight: bold;
+        }
+        nav .cikis-yap:hover {
+            background-color: #b02a37;
+        }
+
+        /* ORİJİNAL ADMIN PANELİ STİLLERİ (Senin Gönderdiğin Koddaki Tüm Style Bloğu) */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: #2e3238; 
+            color: #e9ecef; 
+            line-height: 1.6;
+        }
+        
+        /* Eskiden kalan header stilini temizledik, yukarıdaki yeni stiller devrede */
+        
+        .container {
+            width: 95%; 
+            max-width: 1400px; 
+            margin: 30px auto;
+            padding: 20px 0;
+            display: flex;
+            gap: 20px;
+        }
+
+        .main-content {
+            flex: 3;
+        }
+
+        .sidebar {
+            flex: 1;
+            padding: 20px;
+            background-color: #3b414a; 
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            border-top: 6px solid #ffc107;
+        }
+        
+        .card {
+            background-color: #3b414a; 
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 12px; 
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); 
+            border-top: 6px solid #28a745;
+        }
+
+        h2, h3 {
+            color: #ffc107; 
+            font-weight: 700; 
+            margin-top: 0;
+        }
+
+        /* Grup Seçimi */
+        #grup-secimi-container {
+            background-color: #4a515a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        #grup-secimi {
+            padding: 8px;
+            border-radius: 4px;
+            background-color: #2e3238;
+            color: white;
+        }
+        
+        /* Tablolar */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #4a515a;
+        }
+
+        th {
+            background-color: #4a515a;
+            color: #ffc107;
+            font-weight: 600;
+        }
+        
+        /* Durum Renkleri */
+        .status-onaylı { color: #28a745; font-weight: bold; }
+        .status-bekliyor { color: #ffc107; font-weight: bold; }
+        .status-reddedildi { color: #dc3545; font-weight: bold; }
+
+        /* İşlem Butonları */
+        .btn-action {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-onayla { background-color: #28a745; color: white; }
+        .btn-reddet { background-color: #dc3545; color: white; }
+        .btn-iptal { background-color: #ffc107; color: #2e3238; }
+        .btn-yeni { background-color: #007bff; color: white; }
+        .btn-yeni:hover { background-color: #0056b3; }
+        
+        /* Sidebar Styling */
+        .sidebar h3 {
+            border-bottom: 2px solid #5a6268;
+            padding-bottom: 5px;
+            margin-top: 20px;
+        }
+
+        .sidebar button, .sidebar a.button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            font-weight: bold;
+            border-radius: 6px;
+        }
+        
+        #kamera-link-input, #yeni-haber-title, #yeni-haber-summary, #yeni-grup-adi, #yeni-grup-kapasite {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 15px 0;
+            background-color: #4a515a;
+            border: 1px solid #555c63;
+            color: white;
+            box-sizing: border-box;
+            border-radius: 4px;
+        }
+
+        /* Haber Yönetimi */
+        .haber-item-list {
+            background-color: #4a515a;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        .haber-item-list div {
+            padding: 8px 0;
+            border-bottom: 1px dotted #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .haber-item-list div:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="adminLoginOverlay">
+        <div class="admin-login-box">
+            <h2>🔑 Yönetici Girişi</h2>
+            <input type="text" id="adminCustomUsername" placeholder="Kullanıcı Adı (admin)" value="admin">
+            <input type="password" id="adminCustomPassword" placeholder="Şifre (admin)">
+            <button onclick="adminCustomLogin()">Yönetim Panelini Aç</button>
+            <div class="login-error" id="adminLoginError">
+                Kullanıcı Adı veya Şifre hatalı!
+            </div>
+        </div>
+    </div>
+
+    <div id="adminContentWrapper">
+
+        <header>
+            <div class="nav-container">
+                <h1>Genc Yönetim Paneli</h1>
+                <nav>
+                    <a href="profil.html" class="profil-link">Kullanıcı Profile Git</a> 
+                    <button class="cikis-yap" onclick="logout()">Çıkış Yap</button>
+                </nav>
+            </div>
+        </header>
+        
+        <div class="container">
+            <div class="main-content">
+                
+                <div id="grup-secimi-container">
+                    <label for="grup-secimi" style="color:#ffc107; font-weight: bold;">Yönetici Kontrol Paneli:</label>
+                    <select id="grup-secimi"></select>
+                    <button class="btn-action btn-yeni" onclick="toggleNewGroupInput()">+ Yeni Grup Oluştur</button>
+                </div>
+                
+                <div id="yeni-grup-form" class="card" style="display:none; border-top-color: #007bff;">
+                    <h2>🆕 Yeni Proje Grubu Oluştur</h2>
+                    <label for="yeni-grup-adi" style="color:#ffc107;">Grup Adı (Örn: Proje 2, Doğa Kent):</label>
+                    <input type="text" id="yeni-grup-adi" placeholder="Örn: Proje 2">
+                    
+                    <label for="yeni-grup-kapasite" style="color:#ffc107;">Maksimum Grup Kapasitesi (Kişi):</label>
+                    <input type="number" id="yeni-grup-kapasite" value="10" min="1" max="100">
+                    
+                    <button class="btn-action btn-onayla" onclick="createNewGroup()">Grubu Kaydet ve Yönetime Başla</button>
+                </div>
+
+
+                <div id="basvuru-yonetimi" class="card" style="border-top-color: #ffc107;">
+                    <h2>🏠 Başvuru Yönetimi (<span id="current-group-name-h3">Grup Seçiniz</span>)</h2>
+                    <p style="color: #ced4da; margin-bottom: 15px;">
+                        Seçili grup için yapılan başvuruların durumunu buradan yönetebilirsiniz.
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>AD SOYAD</th>
+                                <th>E-POSTA</th>
+                                <th>VADE</th>
+                                <th>DURUM</th>
+                                <th>İŞLEMLER</th>
+                            </tr>
+                        </thead>
+                        <tbody id="basvuru-listesi">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div id="tum-uyeler-yonetimi" class="card" style="border-top-color: #007bff;">
+                    <h2>👨‍💻 Kayıtlı Tüm Üyeler</h2>
+                    <p style="color: #ced4da; margin-bottom: 15px;">
+                        Sisteme kayıtlı, başvurusu olan veya olmayan tüm kullanıcıların listesi.
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>AD SOYAD</th>
+                                <th>E-POSTA</th>
+                                <th>BAŞVURU VAR MI?</th>
+                                <th>İŞLEM</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tum-uyeler-listesi">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div id="haber-yonetimi-card" class="card" style="border-top-color: #28a745;">
+                    <h2>📰 Haber Yönetimi (Mevcut Haberler)</h2>
+                    <p style="color: #ced4da; margin-bottom: 15px;">
+                        Yayında olan haberlerinizi (Özet ve başlık) buradan görebilir ve silebilirsiniz.
+                    </p>
+                    <div id="haber-listesi-admin" class="haber-item-list">
+                        <p style="color: #dc3545;">Henüz haber yok.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar">
+                <h3>📈 Grup Durumu</h3>
+                <div id="grup-durum-box">
+                    <p style="color: #ced4da;">Lütfen bir grup seçiniz.</p>
+                </div>
+                
+                <h3>✍️ Yeni İçerik Ekle</h3>
+                <button class="btn-action btn-onayla" onclick="toggleNewNewsInput()">Yeni Haber Yaz</button>
+                <button class="btn-action btn-yeni" onclick="toggleCameraInput()">Kamera Linki Güncelle</button>
+
+                <div id="new-news-form" style="margin-top: 15px; padding: 15px; background-color: #4a515a; border-radius: 8px; display:none;">
+                    <label for="yeni-haber-title" style="color:#ffc107;">Başlık:</label>
+                    <input type="text" id="yeni-haber-title" placeholder="Haber Başlığı">
+                    <label for="yeni-haber-summary" style="color:#ffc107;">Özet (Max 300 Karakter):</label>
+                    <textarea id="yeni-haber-summary" rows="4" placeholder="Haber Özeti (300 karakter)"></textarea>
+                    <button class="btn-action btn-onayla" onclick="saveNews()">Haberi Yayınla</button>
+                </div>
+                
+                <div id="camera-input-form" style="margin-top: 15px; padding: 15px; background-color: #4a515a; border-radius: 8px; display:none;">
+                    <p style="color: #ced4da; font-size: 0.9em;">Canlı yayın linkini buraya **(iframe kodu dahil)** yapıştırın.</p>
+                    <label for="kamera-link-1" style="color:#ffc107;">Kamera 1 Linki (Genel Görünüm):</label>
+                    <input type="text" id="kamera-link-1" placeholder="Iframe Kodu veya URL">
+                    <label for="kamera-link-2" style="color:#ffc107;">Kamera 2 Linki (Temel):</label>
+                    <input type="text" id="kamera-link-2" placeholder="Iframe Kodu veya URL">
+                    <button class="btn-action btn-yeni" onclick="saveCameraLinks()">Linkleri Kaydet</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script>
+        const ADMIN_EMAIL = 'admin@gencinsaat.com';
+        let currentGroupKey = 'group1';
+
+        //---------------------------------------------------------
+        // YENİ EKLENEN: ÖZEL ADMIN GİRİŞ KONTROLÜ
+        //---------------------------------------------------------
+        function adminCustomLogin() {
+            const username = document.getElementById('adminCustomUsername').value;
+            const password = document.getElementById('adminCustomPassword').value;
+            const errorElement = document.getElementById('adminLoginError');
+
+            // Sabit Admin Bilgileri
+            const correctUsername = 'admin'; // Sabit kullanıcı adı
+            const correctPassword = 'admin'; // Sabit şifre
+
+            errorElement.style.display = 'none';
+
+            if (username === correctUsername && password === correctPassword) {
+                // Başarılı Giriş: Formu gizle ve Yönetim Paneli içeriğini göster
+                document.getElementById('adminLoginOverlay').style.display = 'none';
+                document.getElementById('adminContentWrapper').style.display = 'block';
+
+                // Giriş başarılı olduktan sonra, paneli yükleme fonksiyonlarını çağır
+                initializeData();
+                setupGroupSelector();
+                loadAllUsers();
+                loadNewsList();
+                updateNavLinks();
+
+            } else {
+                // Başarısız Giriş
+                errorElement.textContent = "Kullanıcı Adı veya Şifre hatalı!";
+                errorElement.style.display = 'block';
+            }
+        }
+        
+        //---------------------------------------------------------
+        // ESKİ KODUN BAŞLANGIÇ KISMINI DEĞİŞTİRİYORUZ
+        //---------------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            // Sayfa yüklendiğinde, sadece Giriş Katmanını göstermesini sağlıyoruz
+            
+            // Eğer kullanıcı yanlışlıkla (veya başka bir sayfadan) Admin olarak giriş yapmışsa, paneli aç
+            if (isAdminLoggedIn()) {
+                document.getElementById('adminLoginOverlay').style.display = 'none';
+                document.getElementById('adminContentWrapper').style.display = 'block';
+                // Ve tüm paneli yükle:
+                initializeData();
+                setupGroupSelector();
+                loadAllUsers();
+                loadNewsList();
+                updateNavLinks();
+
+            } else {
+                // Admin Giriş Katmanını göster (varsayılan davranış)
+                document.getElementById('adminLoginOverlay').style.display = 'flex';
+                document.getElementById('adminContentWrapper').style.display = 'none';
+            }
+
+        });
+        //---------------------------------------------------------
+        // ESKİ KODUN KALAN KISMI AYNEN DEVAM EDİYOR
+        //---------------------------------------------------------
+
+        // Tırnak içindeki navigasyon düzeltme kodu (HER SAYFADA OLMALI)
+        function updateNavLinks() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+            const navLinks = document.querySelectorAll('nav a');
+            
+            let profilLink = null;
+            navLinks.forEach(a => {
+                if (a.classList.contains('profil-link')) {
+                    profilLink = a;
+                }
+            });
+
+            if (!profilLink) return;
+
+            if (loggedInUser && loggedInUser.email !== ADMIN_EMAIL) {
+                // Eğer yanlışlıkla admin panelindeyse ve admin değilse
+                profilLink.textContent = 'Profil';
+                profilLink.href = 'profil.html';
+            } else {
+                 // Admin girişi varsa profil linki yerine Kullanıcı Profiline Git linki
+                profilLink.textContent = 'Kullanıcı Profile Git';
+                profilLink.href = 'profil.html';
+            }
+        }
+        
+        function isAdminLoggedIn() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const admin = users.find(u => u.email === ADMIN_EMAIL && u.loggedIn);
+            return !!admin;
+        }
+
+        function initializeData() {
+            // Sadece ilk kurulumda çalışsın
+            if (!localStorage.getItem('gencGroupData')) {
+                const initialGroup = {
+                    group1: {
+                        name: 'Proje 1: İlk Grup',
+                        max: 10,
+                        applicants: [
+                            // Test verileri (İstersen silebilirsin)
+                            { name: 'Ahmet Yılmaz', email: 'ahmet@mail.com', vade: '48 Ay', pesinat: 1280000, status: 'Onaylı' },
+                            { name: 'Cem Demir', email: 'cem@mail.com', vade: '36 Ay', pesinat: 1500000, status: 'Onaylı' },
+                            { name: 'Burcu Kaya', email: 'burcu@mail.com', vade: '60 Ay', pesinat: 1280000, status: 'Bekliyor' },
+                            { name: 'İrem Akın', email: 'irem@mail.com', vade: '60 Ay', pesinat: 1280000, status: 'Reddedildi' },
+                        ]
+                    }
+                };
+                localStorage.setItem('gencGroupData', JSON.stringify(initialGroup));
+            }
+            if (!localStorage.getItem('gencUsers')) {
+                 const initialUsers = [
+                    { name: 'Admin', email: ADMIN_EMAIL, password: 'admin', loggedIn: false },
+                    { name: 'Ahmet Yılmaz', email: 'ahmet@mail.com', password: '123', loggedIn: false },
+                    { name: 'Cem Demir', email: 'cem@mail.com', password: '123', loggedIn: false },
+                    { name: 'Burcu Kaya', email: 'burcu@mail.com', password: '123', loggedIn: false },
+                    { name: 'İrem Akın', email: 'irem@mail.com', password: '123', loggedIn: false },
+                    { name: 'murat', email: 'grknatilim@gmail.com', password: '123', loggedIn: false },
+                 ];
+                 localStorage.setItem('gencUsers', JSON.stringify(initialUsers));
+            }
+            if (!localStorage.getItem('gencNews')) {
+                 localStorage.setItem('gencNews', JSON.stringify([]));
+            }
+        }
+
+        //---------------------------------------------------------
+        // GRUP SEÇİMİ VE YÖNETİMİ
+        //---------------------------------------------------------
+        function setupGroupSelector() {
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData')) || {};
+            const select = document.getElementById('grup-secimi');
+            select.innerHTML = ''; 
+
+            Object.keys(groupData).forEach(key => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = groupData[key].name;
+                select.appendChild(option);
+            });
+            
+            // Eğer URL'de bir hash varsa (yeni grup oluşturulduktan sonra) onu seç
+            const urlHash = window.location.hash.substring(1);
+            if(urlHash && groupData[urlHash]) {
+                 currentGroupKey = urlHash;
+            } else if(groupData.group1) {
+                currentGroupKey = 'group1';
+            } else if(Object.keys(groupData).length > 0) {
+                 currentGroupKey = Object.keys(groupData)[0];
+            }
+
+            select.value = currentGroupKey;
+            select.addEventListener('change', (e) => {
+                currentGroupKey = e.target.value;
+                loadGroupManagement();
+            });
+
+            loadGroupManagement();
+        }
+
+        function loadGroupManagement() {
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData'));
+            const currentGroup = groupData[currentGroupKey];
+            const nameH3 = document.getElementById('current-group-name-h3');
+            const durumBox = document.getElementById('grup-durum-box');
+            
+            nameH3.textContent = currentGroup ? currentGroup.name : 'Grup Seçiniz';
+
+            if (!currentGroup) {
+                durumBox.innerHTML = '<p style="color: #dc3545; font-weight: bold;">Grup verisi bulunamadı.</p>';
+                document.getElementById('basvuru-listesi').innerHTML = '<tr><td colspan="5" style="text-align: center;">Grup seçimi yapılmadı.</td></tr>';
+                return;
+            }
+            
+            const applicants = currentGroup.applicants;
+            const approvedApplicants = applicants.filter(a => a.status === 'Onaylı').length;
+            const remainingToStart = currentGroup.max - approvedApplicants;
+            const percentage = (approvedApplicants / currentGroup.max) * 100;
+            
+            // Sidebar Durum Box
+            durumBox.innerHTML = `
+                <h3 style="color: #007bff;">${currentGroup.name} Durumu</h3>
+                <h2 style="color: #28a745;">${approvedApplicants} / ${currentGroup.max} Kişi</h2>
+                <div style="background-color: #4a515a; border-radius: 4px; overflow: hidden; height: 15px; margin: 10px 0;">
+                    <div style="width: ${percentage}%; background-color: #ffc107; height: 100%;"></div>
+                </div>
+                <p style="color: ${remainingToStart > 0 ? '#dc3545' : '#28a745'}; font-weight: bold;">
+                    Projeyi başlatmak için ${remainingToStart > 0 ? remainingToStart + ' kişi kaldı.' : 'grup doldu!'}
+                </p>
+            `;
+            
+            // Başvuru Listesi
+            const listBody = document.getElementById('basvuru-listesi');
+            listBody.innerHTML = '';
+            
+            if (applicants.length === 0) {
+                 listBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Bu grup için henüz başvuru yok.</td></tr>';
+                 return;
+            }
+            
+            applicants.forEach((applicant, index) => {
+                const tr = document.createElement('tr');
+                const statusClass = `status-${applicant.status.toLowerCase()}`;
+                
+                let actions = '';
+                if (applicant.status === 'Bekliyor') {
+                    actions = `
+                        <button class="btn-action btn-onayla" onclick="updateApplicantStatus('${currentGroupKey}', '${applicant.email}', 'Onaylı')">Onayla</button>
+                        <button class="btn-action btn-reddet" onclick="updateApplicantStatus('${currentGroupKey}', '${applicant.email}', 'Reddedildi')">Reddet</button>
+                    `;
+                } else if (applicant.status === 'Onaylı') {
+                    actions = `<button class="btn-action btn-iptal" onclick="removeApplicant('${currentGroupKey}', '${applicant.email}')">Kaydı İptal Et</button>`;
+                } else if (applicant.status === 'Reddedildi') {
+                    actions = `<button class="btn-action btn-onayla" onclick="updateApplicantStatus('${currentGroupKey}', '${applicant.email}', 'Bekliyor')">Tekrar Onayla</button>`;
+                }
+
+                tr.innerHTML = `
+                    <td>${applicant.name}</td>
+                    <td>${applicant.email}</td>
+                    <td>${applicant.vade}</td>
+                    <td class="${statusClass}">${applicant.status}</td>
+                    <td>${actions}</td>
+                `;
+                listBody.appendChild(tr);
+            });
+        }
+        
+        function updateApplicantStatus(groupKey, email, newStatus) {
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData'));
+            const group = groupData[groupKey];
+            
+            const applicantIndex = group.applicants.findIndex(a => a.email === email);
+            if (applicantIndex !== -1) {
+                group.applicants[applicantIndex].status = newStatus;
+                localStorage.setItem('gencGroupData', JSON.stringify(groupData));
+                alert(`Başvuru durumu ${newStatus} olarak güncellendi.`);
+                loadGroupManagement(); // Listeyi yenile
+            }
+        }
+        
+        function removeApplicant(groupKey, email) {
+            if (!confirm('Bu başvuruyu silmek istediğinizden emin misiniz?')) return;
+            
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData'));
+            const group = groupData[groupKey];
+            
+            group.applicants = group.applicants.filter(a => a.email !== email);
+            
+            localStorage.setItem('gencGroupData', JSON.stringify(groupData));
+            alert('Başvuru kaydı başarıyla silindi.');
+            loadGroupManagement();
+        }
+        
+        //---------------------------------------------------------
+        // YENİ GRUP OLUŞTURMA
+        //---------------------------------------------------------
+        function toggleNewGroupInput() {
+            const form = document.getElementById('yeni-grup-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        function createNewGroup() {
+            const name = document.getElementById('yeni-grup-adi').value.trim();
+            const max = parseInt(document.getElementById('yeni-grup-kapasite').value);
+            
+            if (!name || isNaN(max) || max <= 0) {
+                alert('Lütfen geçerli bir grup adı ve kapasite girin.');
+                return;
+            }
+
+            let groupData = JSON.parse(localStorage.getItem('gencGroupData')) || {};
+            const newKey = 'group' + (Object.keys(groupData).length + 1);
+            
+            groupData[newKey] = {
+                name: name,
+                max: max,
+                applicants: []
+            };
+            
+            localStorage.setItem('gencGroupData', JSON.stringify(groupData));
+            alert(`${name} grubu (${max} kişilik) başarıyla oluşturuldu.`);
+            
+            // Grubu seçime al ve sayfayı yenile
+            currentGroupKey = newKey;
+            window.location.hash = newKey; // Yeni grubu seçmek için hash kullan
+            window.location.reload(); 
+        }
+
+        //---------------------------------------------------------
+        // TÜM ÜYELERİN YÖNETİMİ
+        //---------------------------------------------------------
+        function loadAllUsers() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData')) || {};
+            const listBody = document.getElementById('tum-uyeler-listesi');
+            listBody.innerHTML = '';
+            
+            // Tüm gruplardaki başvuruları tek bir listeye topla
+            const allApplicants = [];
+            Object.values(groupData).forEach(group => {
+                allApplicants.push(...group.applicants);
+            });
+            
+            const nonAdminUsers = users.filter(u => u.email !== ADMIN_EMAIL);
+
+            if (nonAdminUsers.length === 0) {
+                 listBody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Kayıtlı kullanıcı bulunmamaktadır.</td></tr>';
+                 return;
+            }
+
+            nonAdminUsers.forEach(user => {
+                const tr = document.createElement('tr');
+                const hasApplication = allApplicants.some(a => a.email === user.email);
+                
+                const basvuruStatus = hasApplication ? 
+                    '<span style="color:#28a745; font-weight: bold;">Evet</span>' : 
+                    '<span style="color:#dc3545;">Hayır</span>';
+
+                tr.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${basvuruStatus}</td>
+                    <td>
+                        <button class="btn-action btn-reddet" onclick="deleteUser('${user.email}')">Hesabı Sil</button>
+                    </td>
+                `;
+                listBody.appendChild(tr);
+            });
+        }
+        
+        function deleteUser(email) {
+            if (!confirm('Bu kullanıcıyı ve tüm başvurularını silmek istediğinizden emin misiniz?')) return;
+
+            // 1. Kullanıcıyı sil
+            let users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            users = users.filter(u => u.email !== email);
+            localStorage.setItem('gencUsers', JSON.stringify(users));
+
+            // 2. Tüm gruplardan başvurularını sil
+            let groupData = JSON.parse(localStorage.getItem('gencGroupData')) || {};
+            Object.keys(groupData).forEach(key => {
+                groupData[key].applicants = groupData[key].applicants.filter(a => a.email !== email);
+            });
+            localStorage.setItem('gencGroupData', JSON.stringify(groupData));
+
+            alert(`${email} kullanıcısı ve tüm verileri silindi.`);
+            loadAllUsers();
+            loadGroupManagement();
+        }
+
+        //---------------------------------------------------------
+        // İÇERİK YÖNETİMİ (HABERLER & KAMERA)
+        //---------------------------------------------------------
+        
+        function toggleNewNewsInput() {
+            const form = document.getElementById('new-news-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            // Eğer diğer form açıksa kapat
+            document.getElementById('camera-input-form').style.display = 'none';
+        }
+
+        function saveNews() {
+            const title = document.getElementById('yeni-haber-title').value.trim();
+            const summary = document.getElementById('yeni-haber-summary').value.trim();
+            
+            if (!title || !summary) {
+                alert('Lütfen başlık ve özet alanlarını doldurun.');
+                return;
+            }
+
+            let news = JSON.parse(localStorage.getItem('gencNews')) || [];
+            
+            const newNewsItem = {
+                id: Date.now(), // Basit bir ID
+                date: new Date().toLocaleDateString('tr-TR'),
+                title: title,
+                summary: summary.substring(0, 300) // 300 karakter sınırı
+            };
+            
+            news.push(newNewsItem);
+            localStorage.setItem('gencNews', JSON.stringify(news));
+            
+            alert('Haber başarıyla yayınlandı.');
+            document.getElementById('yeni-haber-title').value = '';
+            document.getElementById('yeni-haber-summary').value = '';
+            toggleNewNewsInput();
+            loadNewsList();
+        }
+
+        function loadNewsList() {
+            const news = JSON.parse(localStorage.getItem('gencNews')) || [];
+            news.sort((a, b) => b.id - a.id); // En yeniyi üste al
+            const container = document.getElementById('haber-listesi-admin');
+            container.innerHTML = '';
+
+            if (news.length === 0) {
+                 container.innerHTML = '<p style="color: #dc3545;">Henüz haber yok.</p>';
+                 return;
+            }
+            
+            news.forEach(haber => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <span style="color: white; font-size: 0.9em; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <strong>[${haber.date}]</strong> ${haber.title}
+                    </span>
+                    <button class="btn-action btn-reddet" onclick="deleteNews(${haber.id})">Sil</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function deleteNews(id) {
+            if (!confirm('Bu haberi silmek istediğinizden emin misiniz?')) return;
+            
+            let news = JSON.parse(localStorage.getItem('gencNews')) || [];
+            news = news.filter(n => n.id !== id);
+            localStorage.setItem('gencNews', JSON.stringify(news));
+            
+            alert('Haber başarıyla silindi.');
+            loadNewsList();
+        }
+        
+        function toggleCameraInput() {
+            const form = document.getElementById('camera-input-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            // Eğer diğer form açıksa kapat
+            document.getElementById('new-news-form').style.display = 'none';
+
+            // Mevcut linkleri yükle
+            const links = JSON.parse(localStorage.getItem('gencCameraLinks')) || { link1: '', link2: '' };
+            document.getElementById('kamera-link-1').value = links.link1;
+            document.getElementById('kamera-link-2').value = links.link2;
+        }
+
+        function saveCameraLinks() {
+            const link1 = document.getElementById('kamera-link-1').value.trim();
+            const link2 = document.getElementById('kamera-link-2').value.trim();
+            
+            const links = { link1, link2 };
+            localStorage.setItem('gencCameraLinks', JSON.stringify(links));
+            
+            alert('Kamera linkleri başarıyla kaydedildi.');
+            toggleCameraInput();
+        }
+
+        //---------------------------------------------------------
+        // ÇIKIŞ İŞLEMİ
+        //---------------------------------------------------------
+        function logout() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const updatedUsers = users.map(user => {
+                if (user.loggedIn) {
+                    return { ...user, loggedIn: false };
+                }
+                return user;
+            });
+            localStorage.setItem('gencUsers', JSON.stringify(updatedUsers));
+            alert('Yönetim panelinden çıkış yapıldı.');
+            window.location.href = 'anasayfa.html';
+        }
+    </script>
+</body>
+</html>

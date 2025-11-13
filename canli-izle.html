@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genc | İnşaatı Canlı İzle</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: #2e3238; 
+            color: #e9ecef; 
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #007bff; 
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); 
+        }
+        
+        .nav-container {
+            width: 90%; 
+            max-width: 1400px; 
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-container h1 {
+            margin: 0;
+            font-size: 1.6em;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            margin-left: 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: #0056b3;
+        }
+        
+        nav a.profil {
+            background-color: #ffc107;
+            color: #2e3238;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%; 
+            max-width: 1200px; 
+            margin: 30px auto;
+            padding: 20px 0;
+        }
+        
+        .card {
+            background-color: #3b414a; 
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 12px; 
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); 
+            border-top: 6px solid #dc3545; 
+        }
+
+        h2, h3 {
+            color: #ffc107; 
+            font-weight: 700; 
+            margin-top: 0;
+        }
+        
+        .camera-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .camera-card {
+            background-color: #4a515a;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .camera-card h3 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .camera-feed {
+            height: 350px; 
+            background-color: #2e3238;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .uyari-mesaji {
+            padding: 15px;
+            background-color: #ffc107;
+            color: #2e3238;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .camera-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <h1>Genc İnşaat & Taksitli Konut Projeleri</h1>
+            <nav>
+                <a href="anasayfa.html">Anasayfa</a>
+                <a href="proje-modellerimiz.html">Proje Modellerimiz</a>
+                <a href="grup-basvuru.html">Grup Başvuru</a>
+                <a href="canli-izle.html" class="active">İnşaatı Canlı İzle</a>
+                <a href="haberler.html">Güncel Haberler</a>
+                <a href="uyelik.html" class="profil">Üyelik / Giriş</a>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        
+        <section class="card">
+            <h2>📹 İnşaatı Canlı İzle (7/24 Şeffaflık)</h2>
+            <p style="color: #ced4da; margin-bottom: 20px;">
+                Taahhüt ettiğimiz şeffaflık gereği, Proje 1'in inşaat sürecini anlık olarak izleyebilirsiniz. Canlı yayın, grubun doluluk şartı tamamlandıktan sonra aktif olacaktır.
+            </p>
+
+            <div id="yayin-durumu-uyari" class="uyari-mesaji" style="display:none;">
+                ⚠️ Yayın Durumu: Grup doluluk şartı tamamlanmadığı için canlı yayın şu an tutucudur.
+            </div>
+
+            <div class="camera-grid">
+                
+                <div class="camera-card">
+                    <h3>Kamera 1: Genel Görünüm (Şantiye)</h3>
+                    <div id="camera-feed-1" class="camera-feed">
+                        YAYIN OFFLINE VEYA GRUP DOLU DEĞİL
+                    </div>
+                </div>
+
+                <div class="camera-card">
+                    <h3>Kamera 2: Temel Çalışmaları</h3>
+                    <div id="camera-feed-2" class="camera-feed">
+                        YAYIN OFFLINE VEYA GRUP DOLU DEĞİL
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+             loadCameraFeed();
+             updateNavLinks();
+        });
+        
+        // Tırnak içindeki navigasyon düzeltme kodu (HER SAYFADA OLMALI)
+        function updateNavLinks() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+            const navLinks = document.querySelectorAll('nav a');
+            
+            let profilLink = null;
+            navLinks.forEach(a => {
+                if (a.classList.contains('profil')) {
+                    profilLink = a;
+                } else if (a.textContent.includes('Üyelik / Giriş')) {
+                    profilLink = a;
+                }
+            });
+
+            if (!profilLink) return;
+
+            if (loggedInUser) {
+                if (loggedInUser.email === 'admin@gencinsaat.com') {
+                    profilLink.textContent = 'Admin Paneli';
+                    profilLink.href = 'admin-panel.html';
+                    profilLink.classList.remove('profil');
+                } else {
+                    profilLink.textContent = 'Profil';
+                    profilLink.href = 'profil.html';
+                    profilLink.classList.remove('profil');
+                }
+            } else {
+                profilLink.textContent = 'Üyelik / Giriş';
+                profilLink.href = 'uyelik.html';
+                profilLink.classList.add('profil');
+            }
+        }
+
+
+        function loadCameraFeed() {
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData')) || {};
+            const cameraLinks = JSON.parse(localStorage.getItem('gencCameraLinks')) || { link1: '', link2: '' };
+            const currentGroup = groupData['group1'];
+
+            const feed1 = document.getElementById('camera-feed-1');
+            const feed2 = document.getElementById('camera-feed-2');
+            const uyariDiv = document.getElementById('yayin-durumu-uyari');
+            
+            // Kontrol: Grup doluluk şartı tamamlandı mı?
+            const isGroupFull = currentGroup 
+                                && currentGroup.applicants 
+                                && currentGroup.applicants.filter(a => a.status === 'Onaylı').length >= currentGroup.max;
+
+            if (isGroupFull) {
+                uyariDiv.style.display = 'none';
+                
+                // Kamera 1 Linkini Göster
+                if (cameraLinks.link1 && cameraLinks.link1.startsWith('<iframe')) {
+                    feed1.innerHTML = cameraLinks.link1;
+                } else if (cameraLinks.link1) {
+                    feed1.innerHTML = `<iframe src="${cameraLinks.link1}" width="100%" height="350px" frameborder="0" allowfullscreen></iframe>`;
+                } else {
+                    feed1.textContent = 'Admin tarafından kamera linki girilmemiş.';
+                }
+
+                // Kamera 2 Linkini Göster
+                 if (cameraLinks.link2 && cameraLinks.link2.startsWith('<iframe')) {
+                    feed2.innerHTML = cameraLinks.link2;
+                } else if (cameraLinks.link2) {
+                    feed2.innerHTML = `<iframe src="${cameraLinks.link2}" width="100%" height="350px" frameborder="0" allowfullscreen></iframe>`;
+                } else {
+                    feed2.textContent = 'Admin tarafından kamera linki girilmemiş.';
+                }
+
+            } else {
+                uyariDiv.style.display = 'block';
+                feed1.textContent = 'YAYIN OFFLINE';
+                feed2.textContent = 'YAYIN OFFLINE';
+            }
+        }
+    </script>
+</body>
+</html>

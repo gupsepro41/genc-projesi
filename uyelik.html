@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genc | Üyelik ve Giriş</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: #2e3238; 
+            color: #e9ecef; 
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #dc3545; 
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); 
+        }
+        
+        .nav-container {
+            width: 90%; 
+            max-width: 1400px; 
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-container h1 {
+            margin: 0;
+            font-size: 1.6em;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            margin-left: 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: #b02a37;
+        }
+        
+        nav a.profil {
+            background-color: #ffc107;
+            color: #2e3238;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%; 
+            max-width: 900px; 
+            margin: 30px auto;
+            padding: 20px 0;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .card {
+            background-color: #3b414a; 
+            padding: 30px;
+            border-radius: 12px; 
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); 
+            flex: 1;
+        }
+
+        h2 {
+            color: #ffc107; 
+            font-weight: 700; 
+            margin-top: 0;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffc107;
+            font-weight: 500;
+        }
+        
+        .input-group input[type="text"], .input-group input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #555c63;
+            border-radius: 6px;
+            background-color: #4a515a;
+            color: #e9ecef;
+            font-size: 1em;
+            box-sizing: border-box; 
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        #giris-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        #kayit-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        #profil-btn {
+            background-color: #28a745;
+            color: white;
+            display: none; /* JS ile gösterilecek */
+        }
+        
+        #login-warning {
+            background-color: #ffc107;
+            color: #2e3238;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <h1>Genc İnşaat & Üyelik İşlemleri</h1>
+            <nav>
+                <a href="anasayfa.html">Anasayfa</a>
+                <a href="proje-modellerimiz.html">Proje Modellerimiz</a>
+                <a href="grup-basvuru.html">Grup Başvuru</a>
+                <a href="canli-izle.html">İnşaatı Canlı İzle</a>
+                <a href="haberler.html">Güncel Haberler</a>
+                <a href="uyelik.html" class="profil active">Üyelik / Giriş</a>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        
+        <div class="card" id="giris-card" style="border-top: 6px solid #007bff;">
+            <h2>👤 Üye Girişi</h2>
+            <div id="login-warning">Önce giriş yapmalısın.</div>
+            
+            <div class="input-group">
+                <label for="login-email">E-posta:</label>
+                <input type="text" id="login-email" placeholder="E-posta adresiniz">
+            </div>
+            
+            <div class="input-group">
+                <label for="login-password">Şifre:</label>
+                <input type="password" id="login-password" placeholder="Şifreniz">
+            </div>
+            
+            <button class="btn-action" id="giris-btn">Giriş Yap</button>
+            <button class="btn-action" id="profil-btn" onclick="window.location.href='profil.html';">Profilime Git</button>
+        </div>
+        
+        <div class="card" style="border-top: 6px solid #dc3545;">
+            <h2>📝 Yeni Üyelik Kaydı</h2>
+            
+            <div class="input-group">
+                <label for="register-name">Ad Soyad:</label>
+                <input type="text" id="register-name" placeholder="Adınız Soyadınız">
+            </div>
+            
+            <div class="input-group">
+                <label for="register-email">E-posta:</label>
+                <input type="text" id="register-email" placeholder="E-posta adresiniz">
+            </div>
+            
+            <div class="input-group">
+                <label for="register-password">Şifre:</label>
+                <input type="password" id="register-password" placeholder="Şifreniz">
+            </div>
+            
+            <button class="btn-action" id="kayit-btn">Hemen Kayıt Ol</button>
+        </div>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            updateNavLinks();
+        });
+        
+        // Tırnak içindeki navigasyon düzeltme kodu (HER SAYFADA OLMALI)
+        function updateNavLinks() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+            const navLinks = document.querySelectorAll('nav a');
+            
+            let profilLink = null;
+            navLinks.forEach(a => {
+                if (a.classList.contains('profil')) {
+                    profilLink = a;
+                } else if (a.textContent.includes('Üyelik / Giriş')) {
+                    profilLink = a;
+                }
+            });
+
+            if (!profilLink) return;
+
+            if (loggedInUser) {
+                if (loggedInUser.email === 'admin@gencinsaat.com') {
+                    profilLink.textContent = 'Admin Paneli';
+                    profilLink.href = 'admin-panel.html';
+                    profilLink.classList.remove('profil');
+                } else {
+                    profilLink.textContent = 'Profil';
+                    profilLink.href = 'profil.html';
+                    profilLink.classList.remove('profil');
+                }
+            } else {
+                profilLink.textContent = 'Üyelik / Giriş';
+                profilLink.href = 'uyelik.html';
+                profilLink.classList.add('profil');
+            }
+        }
+
+
+        function checkLoginStatus() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+            const girisBtn = document.getElementById('giris-btn');
+            const profilBtn = document.getElementById('profil-btn');
+            const loginWarning = document.getElementById('login-warning');
+
+            if (loggedInUser) {
+                // Giriş yapılmışsa, Giriş butonunu gizle, Profil butonunu göster
+                girisBtn.style.display = 'none';
+                profilBtn.style.display = 'block';
+                loginWarning.style.display = 'block';
+                loginWarning.textContent = `${loggedInUser.name} olarak zaten giriş yaptınız.`;
+            } else {
+                // Giriş yapılmamışsa, Giriş butonunu göster
+                girisBtn.style.display = 'block';
+                profilBtn.style.display = 'none';
+                loginWarning.style.display = 'none';
+            }
+        }
+
+        // Kayıt İşlemi
+        document.getElementById('kayit-btn').addEventListener('click', () => {
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            
+            if (!name || !email || !password) {
+                alert('Lütfen tüm alanları doldurun.');
+                return;
+            }
+            
+            let users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            if (users.find(u => u.email === email)) {
+                alert('Bu e-posta adresi zaten kayıtlı.');
+                return;
+            }
+
+            const newUser = { name, email, password, loggedIn: false };
+            users.push(newUser);
+            localStorage.setItem('gencUsers', JSON.stringify(users));
+            alert('Kayıt başarılı! Şimdi giriş yapabilirsiniz.');
+            
+            // Alanları temizle
+            document.getElementById('register-name').value = '';
+            document.getElementById('register-email').value = '';
+            document.getElementById('register-password').value = '';
+        });
+
+        // Giriş İşlemi
+        document.getElementById('giris-btn').addEventListener('click', () => {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            let users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                // Tüm kullanıcıların loggedIn durumunu false yap
+                users = users.map(u => ({ ...u, loggedIn: false })); 
+                
+                // Doğru kullanıcının loggedIn durumunu true yap
+                const loggedInIndex = users.findIndex(u => u.email === email);
+                users[loggedInIndex].loggedIn = true;
+                
+                localStorage.setItem('gencUsers', JSON.stringify(users));
+                
+                if (user.email === 'admin@gencinsaat.com') {
+                    alert('Admin girişi başarılı! Yönetim paneline yönlendiriliyorsunuz.');
+                    window.location.href = 'admin-panel.html';
+                } else {
+                    alert('Giriş başarılı! Profilinize yönlendiriliyorsunuz.');
+                    window.location.href = 'profil.html';
+                }
+            } else {
+                alert('Hatalı e-posta veya şifre.');
+            }
+        });
+    </script>
+</body>
+</html>

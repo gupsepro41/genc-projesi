@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genc | Üye Profil Sayfası</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: #2e3238; 
+            color: #e9ecef; 
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #007bff; 
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); 
+        }
+        
+        .nav-container {
+            width: 90%; 
+            max-width: 1400px; 
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-container h1 {
+            margin: 0;
+            font-size: 1.6em;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            margin-left: 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: #0056b3;
+        }
+        
+        nav a.profil {
+            background-color: #ffc107;
+            color: #2e3238;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%; 
+            max-width: 900px; 
+            margin: 30px auto;
+            padding: 20px 0;
+        }
+        
+        .card {
+            background-color: #3b414a; 
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 12px; 
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); 
+            border-top: 6px solid #ffc107; 
+        }
+
+        h2, h3 {
+            color: #ffc107; 
+            font-weight: 700; 
+            margin-top: 0;
+        }
+
+        #profil-bilgisi {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        #profil-bilgisi h2 {
+            color: white;
+        }
+
+        #logout-btn {
+            background-color: #dc3545;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #4a515a;
+        }
+
+        th {
+            background-color: #4a515a;
+            color: #ffc107;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-onayli { color: #28a745; font-weight: bold; }
+        .status-bekliyor { color: #ffc107; font-weight: bold; }
+        .status-reddedildi { color: #dc3545; font-weight: bold; }
+        
+        .uyari {
+            padding: 15px;
+            background-color: #dc3545;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .bilgi {
+            padding: 15px;
+            background-color: #007bff;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <h1>Genc İnşaat & Profilim</h1>
+            <nav>
+                <a href="anasayfa.html">Anasayfa</a>
+                <a href="proje-modellerimiz.html">Proje Modellerimiz</a>
+                <a href="grup-basvuru.html">Grup Başvuru</a>
+                <a href="canli-izle.html">İnşaatı Canlı İzle</a>
+                <a href="haberler.html">Güncel Haberler</a>
+                <a href="#" onclick="logout()" class="profil active">Çıkış Yap</a>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        
+        <div id="uyari-mesaji">
+            </div>
+
+        <section class="card" id="profile-content" style="display:none;">
+            
+            <div id="profil-bilgisi">
+                <h2 id="kullanici-adi">Merhaba!</h2>
+                <button onclick="logout()" id="logout-btn">Çıkış Yap</button>
+            </div>
+            
+            <p class="bilgi">
+                Grup başvurularınızın anlık durumunu buradan takip edebilirsiniz. Ödemelerinizi gerçekleştirmek için lütfen ofisimizle iletişime geçiniz.
+            </p>
+
+            <h3 style="margin-top: 30px;">🏠 Başvurularınızın Durumu</h3>
+            <div id="basvuru-listesi-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>GRUP ADI</th>
+                            <th>VADE</th>
+                            <th>PEŞİNAT</th>
+                            <th>DURUM</th>
+                        </tr>
+                    </thead>
+                    <tbody id="basvuru-listesi">
+                        </tbody>
+                </table>
+            </div>
+
+        </section>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+             checkLoginStatus();
+             updateNavLinks();
+        });
+
+        // Tırnak içindeki navigasyon düzeltme kodu (HER SAYFADA OLMALI)
+        function updateNavLinks() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+            const navLinks = document.querySelectorAll('nav a');
+            
+            let profilLink = null;
+            navLinks.forEach(a => {
+                if (a.classList.contains('profil')) {
+                    profilLink = a;
+                } else if (a.textContent.includes('Üyelik / Giriş')) {
+                    profilLink = a;
+                }
+            });
+
+            if (!profilLink) return;
+
+            if (loggedInUser) {
+                if (loggedInUser.email === 'admin@gencinsaat.com') {
+                    profilLink.textContent = 'Admin Paneli';
+                    profilLink.href = 'admin-panel.html';
+                    profilLink.classList.remove('profil');
+                } else {
+                    profilLink.textContent = 'Profil';
+                    profilLink.href = 'profil.html';
+                    profilLink.classList.remove('profil');
+                }
+            } else {
+                profilLink.textContent = 'Üyelik / Giriş';
+                profilLink.href = 'uyelik.html';
+                profilLink.classList.add('profil');
+            }
+        }
+        
+        function checkLoginStatus() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const loggedInUser = users.find(u => u.loggedIn);
+            const profileContent = document.getElementById('profile-content');
+            const uyariMesaji = document.getElementById('uyari-mesaji');
+
+            if (loggedInUser && loggedInUser.email !== 'admin@gencinsaat.com') {
+                // Sadece normal kullanıcılar kendi profilini görür
+                document.getElementById('kullanici-adi').textContent = `Merhaba, ${loggedInUser.name}!`;
+                profileContent.style.display = 'block';
+                loadApplications(loggedInUser.email);
+            } else if (loggedInUser && loggedInUser.email === 'admin@gencinsaat.com') {
+                 // Admin girişi varsa yönlendir
+                 window.location.href = 'admin-panel.html';
+            } else {
+                // Giriş yapmamışsa
+                profileContent.style.display = 'none';
+                uyariMesaji.innerHTML = `
+                    <div class="uyari">
+                        Profil bilgilerinizi görmek için lütfen <a href="uyelik.html" style="color:#ffc107;">Giriş Yap</a>ın.
+                    </div>
+                `;
+            }
+        }
+
+        function loadApplications(userEmail) {
+            const groupData = JSON.parse(localStorage.getItem('gencGroupData')) || {};
+            const basvuruListesi = document.getElementById('basvuru-listesi');
+            basvuruListesi.innerHTML = '';
+            let hasApplication = false;
+
+            Object.keys(groupData).forEach(groupKey => {
+                const group = groupData[groupKey];
+                const application = group.applicants.find(a => a.email === userEmail);
+                
+                if (application) {
+                    hasApplication = true;
+                    const tr = document.createElement('tr');
+                    const statusClass = `status-${application.status.toLowerCase()}`;
+
+                    tr.innerHTML = `
+                        <td>${group.name}</td>
+                        <td>${application.vade}</td>
+                        <td>${application.pesinat.toLocaleString('tr-TR')} TL</td>
+                        <td class="${statusClass}">${application.status}</td>
+                    `;
+                    basvuruListesi.appendChild(tr);
+                }
+            });
+
+            if (!hasApplication) {
+                basvuruListesi.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #ced4da;">Henüz herhangi bir gruba başvurunuz bulunmamaktadır.</td></tr>`;
+            }
+        }
+
+        function logout() {
+            const users = JSON.parse(localStorage.getItem('gencUsers')) || [];
+            const updatedUsers = users.map(user => {
+                if (user.loggedIn) {
+                    return { ...user, loggedIn: false };
+                }
+                return user;
+            });
+            localStorage.setItem('gencUsers', JSON.stringify(updatedUsers));
+            alert('Başarıyla çıkış yapıldı.');
+            window.location.href = 'anasayfa.html';
+        }
+    </script>
+</body>
+</html>
